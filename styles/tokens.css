@@ -1,0 +1,75 @@
+/* Design tokens: Light (Paper) default and Dark (Slate) theme.
+   Zero external font requests so the app works 100% offline. */
+
+:root {
+  color-scheme: light;
+
+  /* 60% Dominant Neutral Canvas (Cool/Neutral Paper) */
+  --bg-canvas: #f5f5f3;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ecece8;
+  --bg-hover: #e4e4df;
+
+  /* 30% Structural Surfaces & Ink */
+  --border-subtle: #deded8;
+  --border-strong: #c8c8c0;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #8a8a93;
+
+  /* 10% Accent & Semantic States */
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-soft: rgba(180, 83, 9, 0.1);
+  --accent-ink: #ffffff;
+
+  --status-correct: #15803d;
+  --status-error: #b91c1c;
+  --status-error-bg: rgba(185, 28, 28, 0.12);
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace;
+
+  /* Spatial & Radius Scale */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 14px rgba(24, 24, 27, 0.03);
+  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent);
+
+  --transition-fast: 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --bg-canvas: #121417;
+  --bg-surface: #191c21;
+  --bg-subtle: #22262d;
+  --bg-hover: #2b3039;
+
+  --border-subtle: #2c313a;
+  --border-strong: #3e4552;
+  --text-primary: #f1f3f5;
+  --text-secondary: #a1a8b3;
+  --text-muted: #676e7a;
+
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-ink: #121417;
+
+  --status-correct: #4ade80;
+  --status-error: #f87171;
+  --status-error-bg: rgba(248, 113, 113, 0.16);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms linear;
+  }
+}

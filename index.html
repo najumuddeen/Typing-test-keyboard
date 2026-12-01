@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keybed — Offline Typing Practice</title>
+    <meta
+      name="description"
+      content="A lightweight, offline-first typing practice studio built with pure HTML, CSS, and vanilla JavaScript."
+    />
+    <meta property="og:title" content="Keybed — Offline Typing Practice" />
+    <meta
+      property="og:description"
+      content="A lightweight, offline-first typing practice studio built with pure HTML, CSS, and vanilla JavaScript."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/layout.css" />
+    <link rel="stylesheet" href="./styles/components.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <a href="#practice" id="brand-home-link" class="brand-wordmark" data-view="practice">
+          <img src="./assets/icons/favicon.svg" alt="" class="brand-mark" width="22" height="22" />
+          <span>Keybed</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#practice" class="nav-link" data-view="practice" aria-current="page">Practice</a>
+          <a href="#lessons" class="nav-link" data-view="lessons">Lessons</a>
+          <a href="#history" class="nav-link" data-view="history">History</a>
+        </nav>
+
+        <button type="button" id="theme-toggle-btn" class="header-action">Dark Theme</button>
+      </header>
+
+      <main class="main-content">
+        <!-- View 1: Practice Stage & Results -->
+        <section id="view-practice" class="view-panel" aria-label="Typing practice">
+          <div class="workspace-toolbar">
+            <div class="control-group">
+              <div class="segmented-control" role="group" aria-label="Practice mode">
+                <button type="button" class="seg-btn" data-mode="time" aria-pressed="true">Time</button>
+                <button type="button" class="seg-btn" data-mode="words" aria-pressed="false">Words</button>
+                <button type="button" class="seg-btn" data-mode="quote" aria-pressed="false">Quotes</button>
+                <button type="button" class="seg-btn" data-mode="custom" aria-pressed="false">Custom</button>
+              </div>
+
+              <div id="sub-options-group" class="segmented-control" role="group" aria-label="Session length"></div>
+
+              <button type="button" id="toggle-punctuation" class="toggle-btn" aria-pressed="false">Punctuation</button>
+              <button type="button" id="toggle-numbers" class="toggle-btn" aria-pressed="false">Numbers</button>
+            </div>
+
+            <div class="control-group">
+              <button type="button" id="toggle-sound" class="toggle-btn" aria-pressed="false">Sound</button>
+              <button type="button" id="toggle-keyboard" class="toggle-btn" aria-pressed="true">Keyboard</button>
+              <button type="button" id="restart-btn" class="btn-secondary">Restart</button>
+            </div>
+          </div>
+
+          <!-- Custom Text Drawer -->
+          <div id="custom-text-panel" class="custom-text-panel" hidden>
+            <label for="custom-textarea" class="analysis-heading">Paste or edit custom practice text</label>
+            <textarea id="custom-textarea" class="custom-textarea" rows="3" spellcheck="false"></textarea>
+            <button type="button" id="apply-custom-text-btn" class="btn-primary">Apply Text</button>
+          </div>
+
+          <!-- Active Typing Workspace -->
+          <div id="practice-workspace">
+            <div class="live-metrics" aria-live="polite">
+              <div class="metric-pair-row">
+                <div class="live-stat">
+                  <span id="live-wpm" class="live-stat-value live-stat-value--accent">0</span>
+                  <span class="live-stat-label">WPM</span>
+                </div>
+                <div class="live-stat">
+                  <span id="live-accuracy" class="live-stat-value">100%</span>
+                  <span class="live-stat-label">Accuracy</span>
+                </div>
+                <div class="live-stat">
+                  <span id="live-errors" class="live-stat-value">0</span>
+                  <span class="live-stat-label">Errors</span>
+                </div>
+                <div class="live-stat">
+                  <span id="live-timer" class="live-stat-value">30s</span>
+                  <span id="live-timer-label" class="live-stat-label">Remaining</span>
+                </div>
+              </div>
+              <span id="prompt-context-label" class="prompt-context-label">Time · 30s</span>
+            </div>
+
+            <div id="typing-stage" class="typing-stage is-idle">
+              <label for="typing-input" class="sr-only">Type the displayed passage</label>
+              <input
+                id="typing-input"
+                class="typing-input-hidden"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <div id="prompt-viewport" class="prompt-viewport">
+                <div id="prompt-stream" class="prompt-stream"></div>
+              </div>
+              <div class="stage-blur-overlay" aria-hidden="true">
+                <span class="stage-blur-message">Click or press any key to resume</span>
+              </div>
+            </div>
+
+            <div class="stage-footer-bar">
+              <div class="stage-progress-track" aria-hidden="true">
+                <div id="stage-progress-fill" class="stage-progress-fill"></div>
+              </div>
+            </div>
+
+            <div id="keyboard-guide" class="keyboard-guide" aria-hidden="true"></div>
+          </div>
+
+          <!-- Session Summary Panel -->
+          <div id="results-panel" class="results-panel" hidden>
+            <div class="results-header">
+              <div>
+                <p id="results-kicker" class="results-kicker">Time · 30s</p>
+                <h1 class="results-title">Session Summary</h1>
+              </div>
+              <div class="control-group">
+                <button type="button" id="drill-weak-btn" class="btn-secondary" hidden>Drill Weak Keys</button>
+                <button type="button" id="repeat-test-btn" class="btn-secondary">Repeat Passage</button>
+                <button type="button" id="next-test-btn" class="btn-primary">Next Test</button>
+              </div>
+            </div>
+
+            <div class="results-kpi-grid">
+              <div class="kpi-block">
+                <span class="kpi-label">Net Speed</span>
+                <span id="res-net-wpm" class="kpi-value kpi-value--accent">0</span>
+                <span class="kpi-subtext">WPM</span>
+              </div>
+              <div class="kpi-block">
+                <span class="kpi-label">Accuracy</span>
+                <span id="res-accuracy" class="kpi-value">100%</span>
+                <span id="res-chars" class="kpi-subtext">0 correct / 0 missed</span>
+              </div>
+              <div class="kpi-block">
+                <span class="kpi-label">Raw Speed</span>
+                <span id="res-raw-wpm" class="kpi-value">0</span>
+                <span class="kpi-subtext">Unadjusted WPM</span>
+              </div>
+              <div class="kpi-block">
+                <span class="kpi-label">Consistency</span>
+                <span id="res-consistency" class="kpi-value">100%</span>
+                <span id="res-duration" class="kpi-subtext">0s elapsed</span>
+              </div>
+            </div>
+
+            <div class="results-analysis-grid">
+              <div>
+                <h2 class="analysis-heading">Pace Over Time</h2>
+                <div id="wpm-chart-box" class="wpm-chart-box"></div>
+              </div>
+              <div>
+                <h2 class="analysis-heading">Missed Keys</h2>
+                <div id="weak-keys-list" class="weak-keys-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 2: Structured Touch-Typing Lessons -->
+        <section id="view-lessons" class="view-panel" hidden aria-label="Structured typing lessons">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Structured Lessons</h1>
+              <p class="section-subtitle">
+                Progressive drills organized by finger reach, common English bigrams, and programming syntax.
+              </p>
+            </div>
+          </div>
+          <div id="lessons-grid" class="lessons-grid"></div>
+        </section>
+
+        <!-- View 3: Local History & CSV Backup -->
+        <section id="view-history" class="view-panel" hidden aria-label="Local session history">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Local Session History</h1>
+              <p class="section-subtitle">
+                All scores stay on your device in browser storage. Export a CSV copy anytime.
+              </p>
+            </div>
+            <div class="control-group">
+              <button type="button" id="export-csv-btn" class="btn-secondary">Export CSV</button>
+              <button type="button" id="clear-history-btn" class="btn-secondary btn-danger-outline">Clear History</button>
+              <div id="confirm-clear-bar" class="confirm-bar" hidden>
+                <button type="button" id="confirm-clear-yes" class="btn-secondary btn-danger-outline">Confirm Clear</button>
+                <button type="button" id="confirm-clear-no" class="btn-secondary">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="history-summary" class="history-summary-strip"></div>
+
+          <div id="history-table-wrap" class="history-table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Mode</th>
+                  <th>Net (Raw) WPM</th>
+                  <th>Accuracy</th>
+                  <th>Consistency</th>
+                  <th>Duration</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="history-empty" class="history-table-wrap empty-state" hidden>
+            No completed sessions yet. Finish a typing test to record your local progress.
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="shortcut-list">
+          <span class="shortcut-item"><kbd>Tab</kbd> New prompt</span>
+          <span class="shortcut-item"><kbd>Shift</kbd> + <kbd>Tab</kbd> Repeat prompt</span>
+          <span class="shortcut-item"><kbd>Backspace</kbd> Correct character</span>
+        </div>
+        <span>100% offline · Saved locally on this device</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./scripts/app.js"></script>
+  </body>
+</html>
